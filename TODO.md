@@ -57,6 +57,7 @@ Auditoría original (contra disco): 14 assets faltaban en 2 casos v3. **Ambos re
 - **Case: No Handoff: Closing the Design-Dev Gap —** El video del thumbnail (el mismo que el Overview) si bien está bien el orden, debería mostrarse que el prompt fué lo que generó el códigoo, es decir, en el espacio asignado de "Total Access Demo" debería colocarse encima el video de app andando para dar la total sensación de como funciona y que es código)
 
 
+- **NTH: banner de consentimiento (UE) para Mixpanel** — Mixpanel guarda un identificador en `localStorage`; para visitantes de la UE puede requerir pedir permiso antes de medir. Hoy no hay aviso. Decisión (2026-12-01): no importa por ahora, anotado para no perderlo. Alternativa sin banner: pasar a una herramienta sin identificador persistente (Plausible/Umami).
 
 ## Bloqueado / al final
 

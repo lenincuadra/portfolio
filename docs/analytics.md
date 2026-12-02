@@ -51,7 +51,15 @@ Agregar un evento = sumarlo a `EVENTS` en `js/analytics.js`, a esta tabla y a `d
 
 Las guardas bloquean `localhost`; usar `lvh.me` (resuelve a 127.0.0.1): `python3 -m http.server 8765` y abrir `http://lvh.me:8765/?ref=qa-test`. Ojo: los eventos llegan al proyecto real, así que usar siempre `ref=qa-test` y filtrarlo en los reportes. El `IntersectionObserver` no corre con la pestaña oculta (en un test automatizado, usar un navegador headless con viewport real).
 
+## Proxy anti-adblock (first-party)
+
+Los bloqueadores filtran por dominio (`*.mixpanel.com`, `cdn.mxpnl.com`) y a veces por nombre de archivo. Para no perder visitas reales:
+
+- **La librería se sirve desde el propio sitio** con nombres neutros: `js/lib/mp.js` (build liviano) y `js/lib/mpr.js` (grabador de replay), copias de `mixpanel-browser@2.65.0` (`dist/mixpanel.min.js` y `dist/mixpanel-recorder.min.js`). Para actualizar la versión: bajar ambos de jsDelivr y reemplazarlos.
+- **El envío va a `lenincuadra.com/e/`** (`api_host` en `js/analytics.js`), y un **Cloudflare Worker** (`mp-proxy`, código en `cloudflare/mixpanel-proxy.js`) lo reenvía a `api-js.mixpanel.com` (US) pasando la IP del visitante para la geolocalización. Ruta del Worker: `lenincuadra.com/e/*`.
+- El Worker no está en el repo desplegado: vive en la cuenta de Cloudflare (Workers & Pages → `mp-proxy`). Si cambia `cloudflare/mixpanel-proxy.js`, hay que pegarlo de nuevo en el editor del Worker y desplegar.
+- **Si el Worker se cae o se borra, se pierde toda la medición** (los envíos darían 404). Verificar con `curl -s -o /dev/null -w "%{http_code}" -X POST "https://lenincuadra.com/e/track/?verbose=1" -d "data=e30="` (debe responder 200).
+
 ## Pendientes conocidos
 
-- Adblockers bloquean el envío a `api-js.mixpanel.com` (y a veces la librería): se pierde una parte del tráfico (mitigable con un proxy en Cloudflare si hace falta).
-- Consentimiento UE: Mixpanel guarda un id en `localStorage`; hoy no hay banner.
+- Banner de consentimiento UE: anotado como NTH en `TODO.md`.

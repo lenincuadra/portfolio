@@ -63,6 +63,10 @@
   // mixpanel.min.js es el build liviano (~77 KB, grabador aparte, ver abajo) que
   // espera el stub del snippet oficial: un array con __SV y la init en _i.
   // Al cargar reemplaza window.mixpanel por la instancia real y llama loaded().
+  // La librería (mixpanel-browser@2.65.0, build liviano + grabador) se sirve
+  // desde el propio sitio con nombres neutros: ni el CDN ni el nombre del
+  // archivo están en las listas de los bloqueadores.
+  var LIB = window.location.origin + "/js/lib/";
   window.mixpanel = [];
   window.mixpanel.__SV = 1.2;
   window.mixpanel._i = [[TOKEN, {
@@ -76,7 +80,11 @@
     // inputs se enmascaran siempre igual).
     record_sessions_percent: 100,
     record_mask_text_selector: "[data-mp-mask]",
-    recorder_src: "https://cdn.jsdelivr.net/npm/mixpanel-browser@2.65.0/dist/mixpanel-recorder.min.js",
+    recorder_src: LIB + "mpr.js",
+    // Proxy first-party (Cloudflare Worker, cloudflare/mixpanel-proxy.js): los
+    // bloqueadores filtran por dominio *.mixpanel.com, así que el envío va a
+    // lenincuadra.com/e/ y el Worker lo reenvía. Ver docs/analytics.md.
+    api_host: window.location.origin + "/e",
     loaded: function (mp) {
       var supers = { lang: lsGet("portfolio-lang") || "en" };
       if (ref) supers.ref = ref;
@@ -91,7 +99,7 @@
 
   var s = document.createElement("script");
   s.async = true;
-  s.src = "https://cdn.jsdelivr.net/npm/mixpanel-browser@2.65.0/dist/mixpanel.min.js";
+  s.src = LIB + "mp.js";
   document.head.appendChild(s);
 
   // --- Página ------------------------------------------------------------------
